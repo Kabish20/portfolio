@@ -1,23 +1,21 @@
 import React from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
 
 const ScrollProgress = () => {
-  const [progress, setProgress] = React.useState(0);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 200,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
-  React.useEffect(() => {
-    const updateProgress = () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0);
-    };
-    updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
-    return () => {
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
-    };
-  }, []);
-
-  return <div className="scroll-progress" style={{ width: `${progress}%` }} aria-hidden="true" />;
+  return (
+    <motion.div
+      className="scroll-progress"
+      style={{ scaleX, transformOrigin: "0% 50%" }}
+      aria-hidden="true"
+    />
+  );
 };
 
 export default ScrollProgress;

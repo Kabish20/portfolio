@@ -1,22 +1,30 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 
 const MouseGlow = () => {
-  const ref = React.useRef(null);
+  const prefersReduced = useReducedMotion();
+  const x = useMotionValue(-300);
+  const y = useMotionValue(-300);
+  const smoothX = useSpring(x, { stiffness: 75, damping: 24, mass: 0.8 });
+  const smoothY = useSpring(y, { stiffness: 75, damping: 24, mass: 0.8 });
 
-  React.useEffect(() => {
-    const handler = (e) => {
-      const el = ref.current;
-      if (!el) return;
-      el.style.transform = `translate(${e.clientX - 180}px, ${e.clientY - 80}px)`;
+  useEffect(() => {
+    if (prefersReduced) return undefined;
+    const handler = (event) => {
+      x.set(event.clientX - 280);
+      y.set(event.clientY - 220);
     };
-    window.addEventListener("pointermove", handler);
+    window.addEventListener("pointermove", handler, { passive: true });
     return () => window.removeEventListener("pointermove", handler);
-  }, []);
+  }, [prefersReduced, x, y]);
+
+  if (prefersReduced) return null;
 
   return (
-    <div
-      ref={ref}
+    <motion.div
       className="mouse-glow"
+      style={{ x: smoothX, y: smoothY }}
+      aria-hidden="true"
     />
   );
 };

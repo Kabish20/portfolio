@@ -1,13 +1,16 @@
 import React from "react";
+import { SpotlightCard } from "../motion/MotionPrimitives";
 
-const GlassCard = ({ className = "", children, style }) => {
+const GlassCard = ({ className = "", children, style, spotlightColor, ...props }) => {
   return (
-    <div
-      className={`panel rounded-2xl ${className}`}
+    <SpotlightCard
+      className={`panel ${className}`}
       style={style}
+      spotlightColor={spotlightColor}
+      {...props}
     >
       {children}
-    </div>
+    </SpotlightCard>
   );
 };
 

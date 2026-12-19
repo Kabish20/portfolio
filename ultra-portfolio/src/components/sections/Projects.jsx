@@ -1,37 +1,242 @@
-import React from "react";
-import SectionWrapper from "../common/SectionWrapper";
-import GlassCard from "../common/Glasscard";
+import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import Icon from "../common/Icon";
 import { projects } from "../../data/projects";
+import { EASE_EDITORIAL } from "../motion/motionTokens";
 
-const ProjectVisual = ({ project, index }) => (
-  <div className={`project-visual project-visual-${project.accent}`}>
-    <img src={project.image} alt={`${project.title} project visual`} loading={index < 2 ? "eager" : "lazy"} />
-    <div className="project-visual-overlay" />
-    <div className="project-visual-meta"><span>Case study / 0{index + 1}</span><span>{project.type}</span></div>
-    <span className="visual-corner">0{index + 1}</span>
-  </div>
-);
+const CaseStudyModal = ({ active, onClose }) => {
+  useEffect(() => {
+    if (!active) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [active, onClose]);
 
-const Projects = () => (
-  <SectionWrapper id="projects" kicker="04 — selected work" title="A few things I&apos;ve shipped." subtitle="A small selection of products where the hard parts mattered — and the details made the difference.">
-    <div className="projects-list">
-      {projects.map((project, index) => (
-        <GlassCard key={project.title} className={`project-card project-card-${index}`}>
-          <ProjectVisual project={project} index={index} />
-          <div className="project-content">
-            <div className="project-heading-row"><div><p className="project-eyebrow">{project.eyebrow}</p><h3>{project.title}</h3></div><span className="project-year">{project.year}</span></div>
-            <span className="project-type">{project.type}</span>
-            <p className="project-description">{project.description}</p>
-            <p className="project-outcome"><span>Outcome</span>{project.outcome}</p>
-            <div className="project-highlights">{project.highlights.map((highlight) => <span key={highlight}><Icon name="check" size={13} />{highlight}</span>)}</div>
-            <div className="project-footer"><div className="project-tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} on GitHub`}><Icon name="arrowUpRight" size={18} /></a></div>
-          </div>
-        </GlassCard>
-      ))}
+  return (
+    <AnimatePresence>
+      {active && (
+        <motion.div
+          className="poster-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.26 }}
+          onClick={onClose}
+        >
+          <motion.div
+            className="poster-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="poster-modal-title"
+            data-lenis-prevent
+            initial={{ opacity: 0, y: 36, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.96 }}
+            transition={{ duration: 0.36, ease: EASE_EDITORIAL }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="poster-modal-close"
+              onClick={onClose}
+              aria-label="Close project details"
+            >
+              <Icon name="close" size={18} />
+            </button>
+
+            <div className="poster-modal-media">
+              <img src={active.project.image} alt={`${active.project.title} preview`} />
+              <span className="poster-modal-num">
+                0{active.index + 1} / {active.project.year}
+              </span>
+            </div>
+
+            <div className="poster-modal-body">
+              <span className="poster-modal-kicker">{active.project.type}</span>
+              <h3 id="poster-modal-title">{active.project.title}</h3>
+              <p className="poster-modal-eyebrow">{active.project.eyebrow}</p>
+              <p className="poster-modal-desc">{active.project.description}</p>
+
+              <div className="poster-modal-outcome">
+                <span>OUTCOME</span>
+                <p>{active.project.outcome}</p>
+              </div>
+
+              <div className="poster-modal-highlights">
+                {active.project.highlights.map((item) => (
+                  <span key={item}>
+                    <Icon name="check" size={12} /> {item}
+                  </span>
+                ))}
+              </div>
+
+              <div className="poster-modal-tags">
+                {active.project.tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+
+              <div className="poster-modal-actions">
+                <a
+                  href={active.project.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="poster-btn-red"
+                >
+                  <Icon name="github" size={15} /> VIEW SOURCE <Icon name="arrowUpRight" size={14} />
+                </a>
+                <button type="button" className="poster-btn-outline" onClick={onClose}>
+                  CLOSE
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+const ProjectCard = ({ project, index, onOpen, isMarquee = false }) => (
+  <article
+    className={`poster-project-card ${isMarquee ? "is-marquee-card" : ""}`}
+    onClick={() => onOpen({ project, index })}
+    data-cursor="Inspect"
+    tabIndex={isMarquee ? -1 : 0}
+    role="button"
+    aria-label={`Open case study for ${project.title}`}
+    onKeyDown={(e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onOpen({ project, index });
+      }
+    }}
+  >
+    <div className="poster-project-frame">
+      <img
+        src={project.image}
+        alt={`${project.title} preview`}
+        loading={index < 3 ? "eager" : "lazy"}
+      />
+      <div className="poster-project-sheen" aria-hidden="true" />
     </div>
-    <div className="projects-footer"><span>More experiments and source code</span><a href="https://github.com/Kabish20" target="_blank" rel="noopener noreferrer" className="text-link">Visit GitHub <Icon name="arrowUpRight" size={15} /></a></div>
-  </SectionWrapper>
+
+    <div className="poster-project-caption">
+      <span className="poster-project-num">0{index + 1}</span>
+      <div className="poster-project-info">
+        <h3>{project.title.toUpperCase()}</h3>
+        <p>{project.type.toUpperCase()}</p>
+      </div>
+      <a
+        href={project.link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="poster-project-arrow"
+        aria-label={`Open ${project.title} on GitHub`}
+        onClick={(e) => e.stopPropagation()}
+        data-cursor="GitHub"
+      >
+        <Icon name="arrowRight" size={17} />
+      </a>
+    </div>
+  </article>
 );
+
+const Projects = () => {
+  const [showGrid, setShowGrid] = useState(false);
+  const [activeCase, setActiveCase] = useState(null);
+
+  return (
+    <section id="projects" className="poster-projects">
+      <div className="poster-section-bar">
+        <motion.h2
+          className="poster-section-title"
+          initial={{ y: 12 }}
+          whileInView={{ y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
+        >
+          SELECTED PROJECTS
+        </motion.h2>
+
+        <button
+          type="button"
+          className="poster-view-all"
+          onClick={() => setShowGrid((v) => !v)}
+        >
+          <span>{showGrid ? "AUTO SCROLL VIEW" : `VIEW ALL PROJECTS (${projects.length})`}</span>
+          <span className="poster-long-arrow" aria-hidden="true">
+            <Icon name="arrowRight" size={16} />
+          </span>
+        </button>
+      </div>
+
+      <AnimatePresence mode="wait">
+        {!showGrid ? (
+          <motion.div
+            key="marquee"
+            className="poster-marquee-viewport"
+            initial={{ opacity: 0.9, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
+          >
+            <div className="poster-marquee-track">
+              <div className="poster-marquee-group">
+                {projects.map((project, index) => (
+                  <ProjectCard
+                    key={`a-${project.title}`}
+                    project={project}
+                    index={index}
+                    onOpen={setActiveCase}
+                    isMarquee
+                  />
+                ))}
+              </div>
+              <div className="poster-marquee-group" aria-hidden="true">
+                {projects.map((project, index) => (
+                  <ProjectCard
+                    key={`b-${project.title}`}
+                    project={project}
+                    index={index}
+                    onOpen={setActiveCase}
+                    isMarquee
+                  />
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="grid"
+            className="poster-projects-grid"
+            initial={{ opacity: 0.9, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.32, ease: EASE_EDITORIAL }}
+          >
+            {projects.map((project, index) => (
+              <ProjectCard
+                key={project.title}
+                project={project}
+                index={index}
+                onOpen={setActiveCase}
+              />
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <CaseStudyModal active={activeCase} onClose={() => setActiveCase(null)} />
+    </section>
+  );
+};
 
 export default Projects;

@@ -3,21 +3,20 @@ export default {
   content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        display: ['"Antonio"', "Impact", "Arial Narrow", "sans-serif"],
+        script: ['"Allura"', "cursive"],
+        sans: ['"Inter"', "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+      },
       colors: {
-        dark: "#090a0b",
-        "card-dark": "#111314",
-        primary: "#c8ff45",
-        secondary: "#6ba7ff",
-        accent: "#b8ef72",
-        neon: "#d19cff",
-        shell: "#f4f5f2",
-      },
-      boxShadow: {
-        "soft-card": "0 18px 45px rgba(0, 0, 0, 0.24)",
-        neon: "0 12px 28px rgba(200, 255, 69, 0.12)",
-      },
-      borderRadius: {
-        "3xl": "1.5rem",
+        obsidian: "#080808",
+        surface: "#0F0F0F",
+        crimson: "#D61F26",
+        "crimson-bright": "#E52B32",
+        "crimson-deep": "#5B0B0E",
+        bone: "#F4F2EE",
+        muted: "#9E9B95",
       },
     },
   },

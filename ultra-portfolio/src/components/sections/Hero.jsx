@@ -1,58 +1,194 @@
-import React from "react";
+import React, { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import Icon from "../common/Icon";
+import { CountUp, Magnetic } from "../motion/MotionPrimitives";
+import { EASE_EDITORIAL } from "../motion/motionTokens";
 
-const Hero = () => (
-  <div className="hero-layout">
-    <div className="hero-copy">
-      <div className="hero-kicker"><span className="pulse-dot" /> Available for new opportunities <span className="hero-kicker-index">/ 01</span></div>
-      <h1>
-        I build the <span className="accent-text">digital backbone</span> behind great products.
-      </h1>
-      <p className="hero-lede">I&apos;m Kabish — a backend-focused developer who turns complex workflows into reliable APIs, clean interfaces, and software that is ready for the real world.</p>
-      <div className="hero-actions">
-        <a href="#projects" className="button button-primary">See selected work <Icon name="arrowUpRight" size={17} /></a>
-        <a href="https://drive.google.com/file/d/1pnjX6cxVcN-kqQiUxXKK--Fb9cZDIN3A/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" className="button button-ghost">View resume <Icon name="external" size={15} /></a>
-      </div>
-      <div className="hero-meta">
-        <span><Icon name="mapPin" size={14} /> Chennai, India</span>
-        <span className="meta-divider" />
-        <span><span className="meta-dot" /> Open to backend &amp; full-stack roles</span>
-      </div>
-    </div>
-
-    <div className="hero-console" aria-label="Developer profile snapshot">
-      <div className="console-topbar">
-        <div className="window-dots"><span /><span /><span /></div>
-        <span className="console-path">~/kabish/profile.ts</span>
-        <span className="console-status"><span /> online</span>
-      </div>
-      <div className="console-body">
-        <div className="code-lines" aria-hidden="true">
-          <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span><span>09</span><span>10</span><span>11</span>
-        </div>
-        <pre><code><span className="code-purple">const</span> <span className="code-green">developer</span> = {'{'}{`\n`}
-  <span className="code-key">name</span>: <span className="code-orange">&quot;Kabish M. Elangovan&quot;</span>,{`\n`}
-  <span className="code-key">role</span>: <span className="code-orange">&quot;Backend Developer&quot;</span>,{`\n`}
-  <span className="code-key">focus</span>: [<span className="code-orange">&quot;APIs&quot;</span>, <span className="code-orange">&quot;systems&quot;</span>, <span className="code-orange">&quot;product&quot;</span>],{`\n`}
-  <span className="code-key">stack</span>: {'{'}{`\n`}
-    <span className="code-key">backend</span>: [<span className="code-orange">&quot;Python&quot;</span>, <span className="code-orange">&quot;Django&quot;</span>],{`\n`}
-    <span className="code-key">frontend</span>: [<span className="code-orange">&quot;React&quot;</span>, <span className="code-orange">&quot;Tailwind&quot;</span>],{`\n`}
-    <span className="code-key">data</span>: [<span className="code-orange">&quot;PostgreSQL&quot;</span>]{`\n`}
-  {'}'},{`\n`}
-  <span className="code-key">status</span>: <span className="code-green">&quot;shipping&quot;</span>{`\n`}
-{'}'};</code></pre>
-      </div>
-      <div className="console-footer"><span><Icon name="terminal" size={14} /> build with intention</span><span>v1.0.0</span></div>
-      <div className="console-float"><span className="float-icon"><Icon name="spark" size={16} /></span><span><strong>15+</strong><small>REST APIs shipped</small></span></div>
-    </div>
-
-    <div className="hero-proof">
-      <div><strong>01<span>+</span></strong><small>Year building<br />for production</small></div>
-      <div><strong>15<span>+</span></strong><small>RESTful APIs<br />designed &amp; shipped</small></div>
-      <div><strong>8.30</strong><small>B.E. Computer<br />Science CGPA</small></div>
-      <div className="hero-proof-note"><Icon name="arrowDown" size={16} /><span>Scroll to<br />explore</span></div>
-    </div>
-  </div>
+const StarMark = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 0L14.4 9.6L24 12L14.4 14.4L12 24L9.6 14.4L0 12L9.6 9.6L12 0Z" />
+  </svg>
 );
+
+const Hero = () => {
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  const wordmarkY = useTransform(scrollYProgress, [0, 1], [0, 60]);
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -18]);
+  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 1.03]);
+
+  return (
+    <div ref={heroRef} className="poster-hero">
+      <div className="poster-hero-glow" aria-hidden="true" />
+
+      {/* Giant Tall Crimson PORTFOLIO Wordmark Behind Portrait */}
+      <div className="poster-wordmark-outer" aria-hidden="true">
+        <motion.span
+          className="poster-wordmark"
+          style={{ y: wordmarkY }}
+          initial={{ opacity: 0.92, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
+        >
+          PORTFOLIO
+        </motion.span>
+      </div>
+
+      {/* Centered Transparent Studio Portrait — Outer Flex Centers Cleanly Without Transform Conflict */}
+      <div className="poster-portrait-outer">
+        <motion.div
+          className="poster-portrait-wrap"
+          style={{ y: portraitY, scale: portraitScale }}
+          initial={{ opacity: 0.94, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, ease: EASE_EDITORIAL }}
+        >
+          <img
+            src="/kabish-portrait.png"
+            alt="Kabish M. Elangovan — Backend Developer & Full-Stack Engineer"
+            className="poster-portrait"
+          />
+          <div className="poster-portrait-fade" aria-hidden="true" />
+        </motion.div>
+      </div>
+
+      {/* Editorial Left & Right Overlay Columns */}
+      <div className="poster-hero-grid">
+        <div className="poster-hero-left">
+          <motion.p
+            className="poster-script-hello"
+            initial={{ opacity: 0.9, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
+          >
+            Hello, I&apos;m
+          </motion.p>
+
+          <motion.h1
+            className="poster-name"
+            initial={{ opacity: 0.95, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.58, delay: 0.05, ease: EASE_EDITORIAL }}
+          >
+            <span>KABISH</span>
+            <span>ELANGOVAN</span>
+          </motion.h1>
+
+          <motion.p
+            className="poster-role-title"
+            initial={{ opacity: 0.9, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.52, delay: 0.1, ease: EASE_EDITORIAL }}
+          >
+            BACKEND DEVELOPER &amp;
+            <br />
+            FULL-STACK ENGINEER
+          </motion.p>
+
+          <motion.p
+            className="poster-bio"
+            initial={{ opacity: 0.9, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.14, ease: EASE_EDITORIAL }}
+          >
+            I design and build reliable APIs, clean interfaces, and production software with Python,
+            Django REST Framework, React, and PostgreSQL. Focused on performance, auth, and details
+            that make a difference.
+          </motion.p>
+
+          <motion.div
+            className="poster-hero-meta"
+            initial={{ opacity: 0.9, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.18, ease: EASE_EDITORIAL }}
+          >
+            <span className="poster-loc">
+              <span className="poster-loc-icon">
+                <Icon name="globe" size={12} />
+              </span>
+              AVAILABLE WORLDWIDE
+            </span>
+
+            <Magnetic strength={0.2}>
+              <a
+                href="https://drive.google.com/file/d/1pnjX6cxVcN-kqQiUxXKK--Fb9cZDIN3A/view?usp=drivesdk"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="poster-mini-link"
+                data-cursor="PDF"
+              >
+                RESUME <Icon name="arrowUpRight" size={12} />
+              </a>
+            </Magnetic>
+          </motion.div>
+        </div>
+
+        <div className="poster-hero-right">
+          <motion.div
+            className="poster-tagline-card"
+            initial={{ opacity: 0.9, x: 14 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 0.12, ease: EASE_EDITORIAL }}
+          >
+            <span className="poster-star-badge">
+              <StarMark size={14} />
+            </span>
+            <p>
+              Turning ideas
+              <br />
+              into powerful
+              <br />
+              digital experiences.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="poster-stats"
+            initial={{ opacity: 0.92, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.16, ease: EASE_EDITORIAL }}
+          >
+            <div className="poster-stat-row">
+              <strong>
+                <CountUp to={1} pad={1} duration={0.55} />
+                <span>+</span>
+              </strong>
+              <small>
+                YEAR
+                <br />
+                EXPERIENCE
+              </small>
+            </div>
+            <div className="poster-stat-row">
+              <strong>
+                <CountUp to={15} duration={0.65} />
+                <span>+</span>
+              </strong>
+              <small>
+                REST APIS
+                <br />
+                SHIPPED
+              </small>
+            </div>
+            <div className="poster-stat-row">
+              <strong>
+                <CountUp to={8.3} decimals={2} duration={0.7} />
+              </strong>
+              <small>
+                B.E. ECE
+                <br />
+                CGPA
+              </small>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export default Hero;

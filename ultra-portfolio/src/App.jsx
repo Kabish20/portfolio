@@ -1,51 +1,75 @@
-import React from "react";
-import "./index.css";
+import React, { useEffect } from "react";
+import { MotionConfig } from "framer-motion";
+import Lenis from "lenis";
 
-import Navbar from "./components/layout/Navbar";
-import MouseGlow from "./components/layout/MouseGlow";
+import CustomCursor from "./components/layout/CustomCursor";
 import ScrollProgress from "./components/layout/ScrollProgress";
-import AmbientParticles from "./components/layout/AmbientParticles";
+import Navbar from "./components/layout/Navbar";
 
 import Hero from "./components/sections/Hero";
-import StatsBar from "./components/sections/StatsBar";
-import About from "./components/sections/About";
-import Experience from "./components/sections/Experience";
-import Skills from "./components/sections/Skills";
 import Projects from "./components/sections/Projects";
+import EditorialBento from "./components/sections/EditorialBento";
 import Contact from "./components/sections/Contact";
 
 const App = () => {
+  useEffect(() => {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return undefined;
+
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.5,
+    });
+
+    let rafId;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    const handleAnchorClick = (event) => {
+      const anchor = event.target?.closest?.('a[href^="#"]');
+      if (!anchor) return;
+      const hash = anchor.getAttribute("href");
+      if (!hash || hash === "#") return;
+      const target = document.querySelector(hash);
+      if (target) {
+        event.preventDefault();
+        lenis.scrollTo(target, { offset: -12, duration: 1.05 });
+      }
+    };
+
+    document.addEventListener("click", handleAnchorClick);
+    return () => {
+      document.removeEventListener("click", handleAnchorClick);
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
+
   return (
-    <div className="site-shell">
-      <div className="site-background" aria-hidden="true">
-        <div className="ambient-grid absolute inset-0" />
-        <div className="ambient-noise absolute inset-0" />
-        <div className="background-orb orb-one" />
-        <div className="background-orb orb-two" />
-        <div className="background-orb orb-three" />
+    <MotionConfig reducedMotion="user">
+      <div className="poster-shell">
+        <div className="poster-grain" aria-hidden="true" />
+        <CustomCursor />
+        <ScrollProgress />
+        <Navbar />
+
+        <main className="poster-main">
+          <section id="hero">
+            <Hero ready={true} />
+          </section>
+
+          <Projects />
+          <EditorialBento />
+          <Contact />
+        </main>
       </div>
-
-      <MouseGlow />
-      <ScrollProgress />
-      <AmbientParticles />
-      <Navbar />
-
-      <main className="main-content">
-        <section id="hero" className="hero-section">
-          <Hero />
-        </section>
-
-        <section id="stats" className="stats-section">
-          <StatsBar />
-        </section>
-
-        <About />
-        <Experience />
-        <Skills />
-        <Projects />
-        <Contact />
-      </main>
-    </div>
+    </MotionConfig>
   );
 };
 
