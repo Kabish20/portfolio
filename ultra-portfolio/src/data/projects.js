@@ -84,4 +84,22 @@ export const projects = [
     accentHex: "#0E7490",
     accentBg: "#E8F6FA",
   },
+  {
+    title: "ZAYRO Salon",
+    eyebrow: "Luxury men's grooming & franchise platform",
+    type: "Multi-page web platform",
+    year: "Live product",
+    description:
+      "A luxury men's grooming lounge and franchise web platform for Tiruchirappalli — bringing precision haircuts, beard architecture, scalp therapy, curated combos, memberships, gallery showcases, and direct booking into one polished experience.",
+    outcome:
+      "A live React + Vite + Tailwind platform spanning 8 sections, 10 offers & combos, printable Rate Card (PDF), WhatsApp-first appointment booking, franchise ROI enquiry flow, and hardened Nginx deployment with JSON-LD SEO & CSP headers.",
+    highlights: ["Appointment + WhatsApp", "Rate Card PDF", "Franchise ROI flow"],
+    tags: ["React", "Vite", "Tailwind CSS", "Lucide", "SEO & CSP"],
+    link: "https://zayrosalon.com/",
+    isLive: true,
+    image: "/project-art/zayro-salon.jpg",
+    accent: "gold",
+    accentHex: "#E6B25C",
+    accentBg: "#262115",
+  },
 ];

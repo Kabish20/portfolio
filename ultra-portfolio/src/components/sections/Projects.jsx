@@ -90,7 +90,9 @@ const CaseStudyModal = ({ active, onClose }) => {
                   rel="noopener noreferrer"
                   className="poster-btn-red"
                 >
-                  <Icon name="github" size={15} /> VIEW SOURCE <Icon name="arrowUpRight" size={14} />
+                  <Icon name={active.project.isLive ? "external" : "github"} size={15} />
+                  {active.project.isLive ? "VISIT LIVE SITE" : "VIEW SOURCE"}
+                  <Icon name="arrowUpRight" size={14} />
                 </a>
                 <button type="button" className="poster-btn-outline" onClick={onClose}>
                   CLOSE
@@ -139,11 +141,11 @@ const ProjectCard = ({ project, index, onOpen, isMarquee = false }) => (
         target="_blank"
         rel="noopener noreferrer"
         className="poster-project-arrow"
-        aria-label={`Open ${project.title} on GitHub`}
+        aria-label={project.isLive ? `Visit ${project.title} live site` : `Open ${project.title} on GitHub`}
         onClick={(e) => e.stopPropagation()}
-        data-cursor="GitHub"
+        data-cursor={project.isLive ? "Live" : "GitHub"}
       >
-        <Icon name="arrowRight" size={17} />
+        <Icon name={project.isLive ? "arrowUpRight" : "arrowRight"} size={17} />
       </a>
     </div>
   </article>
