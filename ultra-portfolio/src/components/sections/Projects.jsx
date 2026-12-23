@@ -94,6 +94,16 @@ const CaseStudyModal = ({ active, onClose }) => {
                   {active.project.isLive ? "VISIT LIVE SITE" : "VIEW SOURCE"}
                   <Icon name="arrowUpRight" size={14} />
                 </a>
+                {active.project.githubLink && (
+                  <a
+                    href={active.project.githubLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="poster-btn-outline poster-btn-inline"
+                  >
+                    <Icon name="github" size={14} /> SOURCE
+                  </a>
+                )}
                 <button type="button" className="poster-btn-outline" onClick={onClose}>
                   CLOSE
                 </button>

@@ -1601,6 +1601,13 @@ a {
   border-color: var(--bone);
 }
 
+.poster-btn-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
 /* Contact Modal Form */
 
 .poster-form {
